@@ -17,7 +17,7 @@ def get_market_prices(
 ) -> MarketPricesResponse:
     
     if start_date >= end_date:
-        raise HTTPException(status_code=400, detail="Start date should preced end date")
+        raise HTTPException(status_code=400, detail="Start date should precede end date")
 
     tickers = list(dict.fromkeys(ticker.strip().upper() for ticker in tickers))
 
