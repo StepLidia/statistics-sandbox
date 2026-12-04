@@ -1,6 +1,6 @@
 from datetime import date
 from app.services.market_data import *
-from app.api.calculations.statistics import *
+from app.calculations.statistics import *
 
 tickers = ["AAPL", "MSFT", "NVDA", "SPY", "GLD", "VOO"]
 
