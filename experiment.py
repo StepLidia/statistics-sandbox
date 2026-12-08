@@ -1,6 +1,8 @@
 from datetime import date
 from app.services.market_data import *
 from app.calculations.statistics import *
+from app.calculations.risk import *
+from app.calculations.optimization import *
 
 tickers = ["AAPL", "MSFT", "NVDA", "SPY", "GLD", "VOO"]
 
@@ -14,3 +16,7 @@ print(calculate_covariance(returns, False))
 print(returns.cov())
 print(calculate_correlation(returns))
 print(returns.corr())
+
+weights = np.array([0.3, 0.2, 0.1, 0.15, 0.05, 0.2])
+print(calculate_portfolio_return(weights, calculate_expected_returns(returns, True)))
+print(optimize_minimum_variance(returns.cov()))
