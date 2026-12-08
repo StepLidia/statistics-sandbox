@@ -24,3 +24,6 @@ def calculate_correlation(returns: pd.DataFrame) -> pd.DataFrame:
     deviation = np.sqrt(np.diag(covariance))
     matrix_deviation = np.outer(deviation, deviation)
     return covariance/matrix_deviation
+
+def regularize_covariance(covariance: pd.DataFrame, alpha: float) -> pd.DataFrame:
+    return covariance + alpha * np.eye(covariance.shape[0])

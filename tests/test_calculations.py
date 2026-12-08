@@ -68,11 +68,17 @@ def test_covariance_is_positive_semidefinite(returns):
 
     assert np.all(eigenvalues >= -1e-12)
 
-def test_portfolio_minimum_variance(covariance):
+def test_portfolio_min_variance(covariance):
     actual = optimize_minimum_variance(covariance)
     variance = calculate_portfolio_variance(actual, covariance)
     variance_equal_weights = calculate_portfolio_variance(np.ones(3) * 0.5, covariance)
 
     assert np.isclose(np.sum(actual), 1.0)
-    assert variance < variance_equal_weights
+    assert variance <= variance_equal_weights + 1e-12
+
+def test_portfolio_min_variance_gradient(covariance):
+    actual = optimize_minimum_variance(covariance)
+    gradient = 2 * covariance.to_numpy() @ actual
+
+    assert np.allclose(gradient, gradient[0])
 
