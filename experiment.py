@@ -44,3 +44,9 @@ for alpha in [0, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3]:
     print("Weights:", weights)
     print("Gross exposure:", np.abs(weights).sum())
     print("Variance:", calculate_portfolio_variance(weights, cov))
+
+alpha = 1e-5
+regularized = regularize_covariance(cov, alpha)
+
+optimal_weights = optimize_minimum_variance_numerical(regularized, 0.0, 1.0)
+print(optimal_weights)
