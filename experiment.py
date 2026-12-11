@@ -50,3 +50,16 @@ regularized = regularize_covariance(cov, alpha)
 
 optimal_weights = optimize_minimum_variance_numerical(regularized, 0.0, 1.0)
 print(optimal_weights)
+
+print("### Different parameters simulation ###")
+alpha = [0, 1e-5, 0, 1e-5, 0, 1e-5]
+min_weights = [-10, -10, 0, 0, 0, 0]
+max_weights = [10, 10, 1, 1, 0.3, 0.3]
+
+for i in range(6):
+    print(f"# Experiment {i} #")
+    regularized = regularize_covariance(cov, alpha[i])
+    optimal_weights = optimize_minimum_variance_numerical(regularized, min_weights[i], max_weights[i])
+    print_portfolio_characteristics(optimal_weights, cov)
+    r = calculate_kkt_residual(optimal_weights, regularized, min_weights[i], max_weights[i]) # KKT conditions check
+    print(f"KKT residual: {r:.12e}")

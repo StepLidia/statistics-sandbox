@@ -15,6 +15,7 @@ def print_portfolio_characteristics(weights: np.ndarray, covariance: pd.DataFram
     print("Weights:", weights)
     print("Weight sum:", weights.sum())
     print("Gross exposure:", np.abs(weights).sum())
+    print("Variance:", calculate_portfolio_variance(weights, covariance))
     print("Eigenvalues:", np.linalg.eigvalsh(covariance))
     print("Rank:", np.linalg.matrix_rank(covariance))
     print("Condition number:", np.linalg.cond(covariance))
@@ -36,8 +37,9 @@ def optimize_minimum_variance_numerical(covariance: pd.DataFrame, min_weight: fl
         }
     ]
     sigma = covariance.to_numpy()
-    objective = lambda w: calculate_portfolio_variance(w, sigma)
-    gradient = lambda w: 2*covariance @ w
+    scale = 1 / np.max(np.diag(sigma)) # to improve behavior of optimizer
+    objective = lambda w: scale * calculate_portfolio_variance(w, sigma)
+    gradient = lambda w: 2 * scale * sigma @ w
 
     result = minimize(
         fun=objective,
@@ -51,6 +53,28 @@ def optimize_minimum_variance_numerical(covariance: pd.DataFrame, min_weight: fl
 
     if result.success is False:
         raise ValueError(f"Unable to find minimum: {result.Message}") 
+
+    weights = result.x
+
+    residual = calculate_kkt_residual(weights, covariance, min_weight, max_weight)
+
+    if residual > 1e-6:
+        raise ValueError(f"Optimality tolerance exceeded: {residual:.6e}")
     
-    return result.x
+    return weights
+
+def calculate_kkt_residual(weights: np.ndarray, covariance: pd.DataFrame, min_weight: float, max_weight: float) -> float:
+    sigma = covariance.to_numpy()
+    gradient = 2 * sigma @ weights
+
+    i = weights > min_weight + 1e-12
+    j = weights < max_weight - 1e-12
+
+    if not i.any() or not j.any():
+        return 0.0
+
+    scale = np.max(np.diag(sigma))
+    r = max(np.max(gradient[i]) - np.min(gradient[j]), 0.0) / scale if scale > 0 else 0.0 # diagnostic independent of annualization
+
+    return float(r)
     
